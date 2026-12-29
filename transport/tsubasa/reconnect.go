@@ -238,7 +238,7 @@ func (s *session) continueStream(token uint32, p streamPacket, now time.Time) bo
 	if old.closed != nil || m == nil {
 		return false
 	}
-	if len(old.muxes) != 1 || !s.epoch.After(old.epoch) {
+	if len(old.muxes) != 1 || s.linkSerial <= old.linkSerial {
 		return true
 	}
 
@@ -253,6 +253,7 @@ func (s *session) continueStream(token uint32, p streamPacket, now time.Time) bo
 	s.inheritLink(old)
 	s.stopWriters()
 	old.linkState = s.linkState
+	old.inbox.bind(m)
 	s.paths = [maxPaths]*udpPath{}
 	server.mu.Unlock()
 	s.shutdown(errSessionClosed)
