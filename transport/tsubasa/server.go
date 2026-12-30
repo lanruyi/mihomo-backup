@@ -221,7 +221,7 @@ func (e *endpoint) register(open bool) {
 }
 
 func (s *Server) Serve(pc net.PacketConn) error {
-	SetUDPBuffers(pc)
+	setUDPBuffers(pc)
 	e := &endpoint{Server: s, pc: pc}
 	e.register(true)
 	defer e.register(false)
@@ -318,7 +318,7 @@ func (e *endpoint) handle(b []byte, addr net.Addr) {
 		}
 		key, _ := e.tryKeys(addr, time.Time{}, func(keys *credentials) bool {
 			return e.handleMasked(keys, b, addr) ||
-				len(b) >= minHello && len(b) <= maxHello+longPrefixSize && e.handleNative(keys, b, addr)
+				len(b) >= minHello && len(b) <= thirdsSize && e.handleNative(keys, b, addr)
 		})
 		if key != nil {
 			return
@@ -413,7 +413,7 @@ func (e *endpoint) start(w *wire, addr net.Addr) *session {
 		}
 		s.greeting = e.ticket
 	}
-	s.paths[0].listener = e.pc
+	s.paths[0].conn = e.pc
 	if w.chain != nil {
 		s.kem = &kemExchange{start: time.Now()}
 	}
